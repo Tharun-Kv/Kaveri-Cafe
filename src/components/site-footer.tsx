@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className="footer-main">
         <div className="footer-brand">
           <Link href="/" className="brand brand-footer">
-            <Image className="brand-mark" src="/images/kaveri-menu/kaveri-cafe-mark.png" alt="" aria-hidden="true" width={52} height={52} quality={100} />
+            <Image className="brand-mark" src="/images/kaveri-menu/kaveri-cafe-mark-hd.png" alt="" aria-hidden="true" width={768} height={769} unoptimized />
             <span className="brand-copy"><strong>Kaveri</strong><small>CAFE</small></span>
           </Link>
           <p>A little taste of happiness,<br />whenever you need it.</p>

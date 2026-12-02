@@ -31,7 +31,7 @@ export function SiteHeader() {
       </div>
       <div className="nav-wrap">
         <Link href="/" className="brand" aria-label="Kaveri Cafe home" onClick={() => setOpen(false)}>
-          <Image className="brand-mark" src="/images/kaveri-menu/kaveri-cafe-mark.png" alt="" aria-hidden="true" width={52} height={52} quality={100} />
+          <Image className="brand-mark" src="/images/kaveri-menu/kaveri-cafe-mark-hd.png" alt="" aria-hidden="true" width={768} height={769} unoptimized />
           <span className="brand-copy"><strong>Kaveri</strong><small>CAFE</small></span>
         </Link>
         <button
