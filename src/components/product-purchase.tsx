@@ -3,16 +3,24 @@
 import Link from "next/link";
 import { ArrowUpRight, ShoppingBag } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
-import type { MenuProduct } from "@/lib/site-data";
+import type { MenuLanguage, MenuProduct } from "@/lib/site-data";
 
-export function ProductPurchase({ product }: { product: MenuProduct }) {
+const addLabels: Record<MenuLanguage, { add: string; unavailable: string; viewCart: string }> = {
+  en: { add: "Add to bag", unavailable: "Currently unavailable", viewCart: "View your bag" },
+  kn: { add: "ಚೀಲಕ್ಕೆ ಸೇರಿಸಿ", unavailable: "ಲಭ್ಯವಿಲ್ಲ", viewCart: "ನಿಮ್ಮ ಚೀಲವನ್ನು ನೋಡಿ" },
+  hi: { add: "बैग में जोड़ें", unavailable: "उपलब्ध नहीं", viewCart: "अपना बैग देखें" },
+  te: { add: "బ్యాగ్‌లో చేర్చండి", unavailable: "అందుబాటులో లేదు", viewCart: "మీ బ్యాగ్‌ను చూడండి" }
+};
+
+export function ProductPurchase({ product, language = "en" }: { product: MenuProduct; language?: MenuLanguage }) {
   const { addItem } = useCart();
+  const labels = addLabels[language];
   return (
     <div className="product-purchase">
-      <button className="button button-dark" type="button" disabled={!product.available} onClick={() => addItem(product)}>
-        <ShoppingBag size={15} /> {product.available ? "Add to bag" : "Currently unavailable"}
+      <button className="button button-dark" type="button" disabled={product.available === false} onClick={() => addItem(product)}>
+        <ShoppingBag size={15} /> {product.available === false ? labels.unavailable : labels.add}
       </button>
-      <Link href="/cart" className="text-link">View your bag <ArrowUpRight size={14} /></Link>
+      <Link href="/cart" className="text-link">{labels.viewCart} <ArrowUpRight size={14} /></Link>
     </div>
   );
 }

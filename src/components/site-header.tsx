@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -9,6 +10,7 @@ import { useCart } from "@/components/cart-provider";
 const links = [
   { href: "/", label: "Home" },
   { href: "/menu", label: "Our menu" },
+  { href: "/catering", label: "Catering" },
   { href: "/about", label: "About us" },
   { href: "/gallery", label: "Gallery" },
   { href: "/custom-cake", label: "Custom cakes" },
@@ -29,7 +31,7 @@ export function SiteHeader() {
       </div>
       <div className="nav-wrap">
         <Link href="/" className="brand" aria-label="Kaveri Cafe home" onClick={() => setOpen(false)}>
-          <span className="brand-mark" aria-hidden="true">K</span>
+          <Image className="brand-mark" src="/images/kaveri-menu/kaveri-cafe-mark.png" alt="" aria-hidden="true" width={52} height={52} quality={100} />
           <span className="brand-copy"><strong>Kaveri</strong><small>CAFE</small></span>
         </Link>
         <button

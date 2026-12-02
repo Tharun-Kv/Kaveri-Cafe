@@ -26,7 +26,7 @@ function restoreCart(value: unknown): CartLine[] | null {
     const line = entry as { product?: { slug?: unknown }; quantity?: unknown };
     if (typeof line.product?.slug !== "string" || !Number.isInteger(line.quantity) || Number(line.quantity) < 1) return null;
     const product = menuProducts.find((item) => item.slug === line.product?.slug);
-    if (!product || !product.available) return null;
+    if (!product || product.available === false) return null;
     restored.push({ product, quantity: Number(line.quantity) });
   }
   return restored;

@@ -3,72 +3,237 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowUpRight, Languages, Search, SlidersHorizontal } from "lucide-react";
 import { PageHeading } from "@/components/page-heading";
-import { menuCategories, menuProducts, imageUrl, formatRupees } from "@/lib/site-data";
+import {
+  formatRupees,
+  imageUrl,
+  isMenuLanguage,
+  localizedMenuCategory,
+  localizedMenuProduct,
+  menuCategories,
+  menuLanguageOptions,
+  menuProducts,
+  type MenuLanguage
+} from "@/lib/site-data";
 import { useCart } from "@/components/cart-provider";
+
+const menuUi: Record<MenuLanguage, {
+  eyebrow: string;
+  title: string;
+  description: string;
+  search: string;
+  everything: string;
+  everythingSecondary: string;
+  filter: string;
+  sortFeatured: string;
+  sortLow: string;
+  sortHigh: string;
+  menuReference: string;
+  available: string;
+  availability: string;
+  unavailableStatus: string;
+  addToBag: string;
+  unavailable: string;
+  dietary: string;
+  vegetarian: string;
+  emptySearchTitle: string;
+  emptySearchDescription: string;
+  emptyMenuTitle: string;
+  emptyMenuDescription: string;
+  clearSearch: string;
+  menuFootnote: string;
+}> = {
+  en: {
+    eyebrow: "PURE VEGETARIAN FAVOURITES",
+    title: "The Kaveri menu",
+    description: "South Indian tiffin and meals, Chinese dishes, tea and coffee. Start with a few of our priced tiffin favourites.",
+    search: "Find something lovely...",
+    everything: "Everything",
+    everythingSecondary: "ಎಲ್ಲವೂ",
+    filter: "Filter by category",
+    sortFeatured: "Sort: Featured",
+    sortLow: "Price: Low to high",
+    sortHigh: "Price: High to low",
+    menuReference: "Menu reference",
+    available: "Available",
+    availability: "Availability to confirm",
+    unavailableStatus: "Currently unavailable",
+    addToBag: "Add to bag",
+    unavailable: "Unavailable",
+    dietary: "Dietary details to confirm",
+    vegetarian: "Vegetarian",
+    emptySearchTitle: "Nothing found just yet.",
+    emptySearchDescription: "Try another search, or choose a different category.",
+    emptyMenuTitle: "A lovely menu is on its way.",
+    emptyMenuDescription: "More dishes will be added when their menu details are confirmed.",
+    clearSearch: "Clear search",
+    menuFootnote: "Dietary information, ingredients and availability will be confirmed by Kaveri Cafe. Please contact the café with allergy questions."
+  },
+  kn: {
+    eyebrow: "ಶುದ್ಧ ಸಸ್ಯಾಹಾರಿ ಮೆಚ್ಚಿನ ತಿನಿಸುಗಳು",
+    title: "ಕಾವೇರಿ ಮೆನು",
+    description: "ದಕ್ಷಿಣ ಭಾರತದ ತಿಂಡಿ ಮತ್ತು ಊಟ, ಚೈನೀಸ್ ತಿನಿಸುಗಳು, ಚಹಾ ಮತ್ತು ಕಾಫಿ. ಮೆನುವನ್ನು ನೋಡಿ.",
+    search: "ಮೆನುವಿನಲ್ಲಿ ಹುಡುಕಿ...",
+    everything: "ಎಲ್ಲವೂ",
+    everythingSecondary: "Everything",
+    filter: "ವರ್ಗದ ಪ್ರಕಾರ ಆಯ್ಕೆಮಾಡಿ",
+    sortFeatured: "ವಿಂಗಡಣೆ: ಮೆಚ್ಚಿನವು",
+    sortLow: "ಬೆಲೆ: ಕಡಿಮೆಯಿಂದ ಹೆಚ್ಚಿಗೆ",
+    sortHigh: "ಬೆಲೆ: ಹೆಚ್ಚಿನಿಂದ ಕಡಿಮೆಗೆ",
+    menuReference: "ಮೆನು ಚಿತ್ರ",
+    available: "ಲಭ್ಯವಿದೆ",
+    availability: "ಲಭ್ಯತೆ ಖಚಿತಪಡಿಸಬೇಕು",
+    unavailableStatus: "ಪ್ರಸ್ತುತ ಲಭ್ಯವಿಲ್ಲ",
+    addToBag: "ಚೀಲಕ್ಕೆ ಸೇರಿಸಿ",
+    unavailable: "ಲಭ್ಯವಿಲ್ಲ",
+    dietary: "ಆಹಾರದ ವಿವರಗಳನ್ನು ಖಚಿತಪಡಿಸಬೇಕು",
+    vegetarian: "ಸಸ್ಯಾಹಾರಿ",
+    emptySearchTitle: "ಯಾವುದೂ ಕಂಡುಬಂದಿಲ್ಲ.",
+    emptySearchDescription: "ಬೇರೆ ಪದದಿಂದ ಹುಡುಕಿ ಅಥವಾ ಬೇರೆ ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+    emptyMenuTitle: "ಮೆನು ವಿವರಗಳು ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿವೆ.",
+    emptyMenuDescription: "ಮೆನು ವಿವರಗಳು ಖಚಿತವಾದಂತೆ ಇನ್ನಷ್ಟು ತಿನಿಸುಗಳನ್ನು ಸೇರಿಸಲಾಗುತ್ತದೆ.",
+    clearSearch: "ಹುಡುಕಾಟ ತೆರವುಗೊಳಿಸಿ",
+    menuFootnote: "ಆಹಾರದ ವಿವರಗಳು, ಪದಾರ್ಥಗಳು ಮತ್ತು ಲಭ್ಯತೆಯನ್ನು ಕಾವೇರಿ ಕೆಫೆ ಖಚಿತಪಡಿಸುತ್ತದೆ. ಅಲರ್ಜಿ ಕುರಿತು ಕೆಫೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ."
+  },
+  hi: {
+    eyebrow: "शुद्ध शाकाहारी पसंदीदा व्यंजन",
+    title: "कावेरी मेन्यू",
+    description: "दक्षिण भारतीय नाश्ता और भोजन, चाइनीज़ व्यंजन, चाय और कॉफ़ी। मेन्यू देखें।",
+    search: "मेन्यू में खोजें...",
+    everything: "सब कुछ",
+    everythingSecondary: "Everything",
+    filter: "श्रेणी के अनुसार छाँटें",
+    sortFeatured: "क्रम: पसंदीदा",
+    sortLow: "कीमत: कम से ज़्यादा",
+    sortHigh: "कीमत: ज़्यादा से कम",
+    menuReference: "मेन्यू संदर्भ चित्र",
+    available: "उपलब्ध",
+    availability: "उपलब्धता की पुष्टि करें",
+    unavailableStatus: "अभी उपलब्ध नहीं",
+    addToBag: "बैग में जोड़ें",
+    unavailable: "उपलब्ध नहीं",
+    dietary: "आहार संबंधी जानकारी की पुष्टि करें",
+    vegetarian: "शाकाहारी",
+    emptySearchTitle: "कोई परिणाम नहीं मिला।",
+    emptySearchDescription: "दूसरा शब्द खोजें या कोई अन्य श्रेणी चुनें।",
+    emptyMenuTitle: "मेन्यू की जानकारी जल्द आएगी।",
+    emptyMenuDescription: "मेन्यू की जानकारी की पुष्टि होने पर और व्यंजन जोड़े जाएँगे।",
+    clearSearch: "खोज मिटाएँ",
+    menuFootnote: "आहार, सामग्री और उपलब्धता की जानकारी कैफ़े से पुष्टि करें। एलर्जी के बारे में कैफ़े से पूछें।"
+  },
+  te: {
+    eyebrow: "శుద్ధ శాకాహార ఇష్టమైన వంటకాలు",
+    title: "కావేరి మెను",
+    description: "దక్షిణ భారత అల్పాహారం, భోజనం, చైనీస్ వంటకాలు, టీ మరియు కాఫీ. మెను చూడండి.",
+    search: "మెనూలో వెతకండి...",
+    everything: "అన్నీ",
+    everythingSecondary: "Everything",
+    filter: "వర్గం ద్వారా వడపోసి",
+    sortFeatured: "క్రమం: ఇష్టమైనవి",
+    sortLow: "ధర: తక్కువ నుండి ఎక్కువ",
+    sortHigh: "ధర: ఎక్కువ నుండి తక్కువ",
+    menuReference: "మెనూ సూచన చిత్రం",
+    available: "అందుబాటులో ఉంది",
+    availability: "లభ్యతను నిర్ధారించాలి",
+    unavailableStatus: "ప్రస్తుతం అందుబాటులో లేదు",
+    addToBag: "బ్యాగ్‌లో చేర్చండి",
+    unavailable: "అందుబాటులో లేదు",
+    dietary: "ఆహార వివరాలను నిర్ధారించాలి",
+    vegetarian: "శాకాహారం",
+    emptySearchTitle: "ఏమీ కనుగొనబడలేదు.",
+    emptySearchDescription: "మరో పదంతో వెతకండి లేదా వేరే వర్గాన్ని ఎంచుకోండి.",
+    emptyMenuTitle: "మెను వివరాలు త్వరలో వస్తాయి.",
+    emptyMenuDescription: "మెను వివరాలు నిర్ధారించిన తర్వాత మరిన్ని వంటకాలు చేర్చబడతాయి.",
+    clearSearch: "శోధనను తొలగించండి",
+    menuFootnote: "ఆహార వివరాలు, పదార్థాలు మరియు లభ్యతను కేఫ్‌తో నిర్ధారించండి. అలెర్జీల గురించి కేఫ్‌ను సంప్రదించండి."
+  }
+};
 
 export default function MenuPage() {
   const [category, setCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("featured");
+  const [language, setLanguage] = useState<MenuLanguage>("en");
   const { addItem } = useCart();
+  const ui = menuUi[language];
 
   useEffect(() => {
     const slug = new URLSearchParams(window.location.search).get("category");
     if (slug && menuCategories.some((item) => item.slug === slug)) setCategory(slug);
+    const savedLanguage = window.localStorage.getItem("kaveri-menu-language");
+    if (savedLanguage && isMenuLanguage(savedLanguage)) setLanguage(savedLanguage);
   }, []);
 
   const products = useMemo(() => {
     const filtered = menuProducts.filter((product) => {
       const matchesCategory = category === "all" || product.category === category;
-      const matchesSearch = `${product.name} ${product.description}`.toLowerCase().includes(search.toLowerCase());
+      const localized = localizedMenuProduct(product, language);
+      const matchesSearch = `${product.name} ${product.nameKannada} ${localized.name} ${localized.description}`.toLowerCase().includes(search.toLowerCase());
       return matchesCategory && matchesSearch;
     });
     if (sort === "low") return [...filtered].sort((a, b) => a.priceRupees - b.priceRupees);
     if (sort === "high") return [...filtered].sort((a, b) => b.priceRupees - a.priceRupees);
     return filtered;
-  }, [category, search, sort]);
+  }, [category, language, search, sort]);
 
   return (
-    <div className="inner-page">
-      <PageHeading eyebrow="PURE VEGETARIAN FAVOURITES" title="The Kaveri menu" description="South Indian tiffin and meals, Chinese dishes, tea and coffee. Start with a few of our priced tiffin favourites." />
+    <div className="inner-page menu-page">
+      <PageHeading className={`lang-${language}`} eyebrow={ui.eyebrow} title={ui.title} description={ui.description} />
       <div className="menu-toolbar">
-        <label className="search-field"><Search size={17} /><span className="sr-only">Search menu</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Find something lovely..." /></label>
-        <label className="sort-field"><SlidersHorizontal size={15} /><span className="sr-only">Sort menu items</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Sort: Featured</option><option value="low">Price: Low to high</option><option value="high">Price: High to low</option></select></label>
+        <label className="search-field"><Search size={17} /><span className="sr-only">Search menu</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={ui.search} /></label>
+        <div className="menu-toolbar-controls">
+          <label className="language-field"><Languages size={15} /><span className="sr-only">Select menu language</span><select value={language} onChange={(event) => {
+            const selectedLanguage = event.target.value;
+            if (isMenuLanguage(selectedLanguage)) {
+              setLanguage(selectedLanguage);
+              window.localStorage.setItem("kaveri-menu-language", selectedLanguage);
+            }
+          }}>{menuLanguageOptions.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}</select></label>
+          <label className="sort-field"><SlidersHorizontal size={15} /><span className="sr-only">Sort menu items</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">{ui.sortFeatured}</option><option value="low">{ui.sortLow}</option><option value="high">{ui.sortHigh}</option></select></label>
+        </div>
       </div>
-      <div className="menu-categories" aria-label="Filter by category">
-        <button aria-pressed={category === "all"} className={category === "all" ? "active" : ""} onClick={() => setCategory("all")} type="button">Everything</button>
-        {menuCategories.map((item) => <button aria-pressed={category === item.slug} key={item.slug} type="button" className={category === item.slug ? "active" : ""} onClick={() => setCategory(item.slug)}>{item.name}</button>)}
+      <div className="menu-categories" aria-label={ui.filter}>
+        <button aria-pressed={category === "all"} className={category === "all" ? "active" : ""} onClick={() => setCategory("all")} type="button"><span>{ui.everything}</span><span className={language === "en" ? "kannada-copy" : "menu-secondary"}>{ui.everythingSecondary}</span></button>
+        {menuCategories.map((item) => {
+          const copy = localizedMenuCategory(item, language);
+          return <button aria-pressed={category === item.slug} key={item.slug} type="button" className={category === item.slug ? "active" : ""} onClick={() => setCategory(item.slug)}><span className={`menu-localized-copy lang-${language}`}>{copy.name}</span><span className={language === "en" ? "kannada-copy" : "menu-secondary"}>{copy.secondaryName}</span></button>;
+        })}
       </div>
 
       {products.length ? (
         <div className="product-grid">
-          {products.map((product) => (
-            <article className={`product-card ${!product.available ? "unavailable" : ""}`} key={product.slug}>
-              <Link href={`/menu/${product.slug}`} className="product-photo">
-                <Image src={imageUrl(product.image, 700)} alt={`Illustrative photo for ${product.name}`} fill sizes="(max-width: 700px) 90vw, 33vw" />
-                <span className="product-photo-note">Illustrative photo</span>
-                <span className="product-status">{product.available ? "Available" : "Currently unavailable"}</span>
-              </Link>
-              <div className="product-info">
-                <div className="product-title-row"><h2><Link href={`/menu/${product.slug}`}>{product.name}</Link></h2><span>{formatRupees(product.priceRupees)}</span></div>
-                <p>{product.description}</p>
-                <div className="product-meta"><span>{menuCategories.find((item) => item.slug === product.category)?.name}</span><span>{product.vegetarian === null ? "Dietary details to confirm" : product.vegetarian ? "Vegetarian" : "Non-vegetarian"}</span></div>
-                <button className="button button-dark product-add" disabled={!product.available} onClick={() => addItem(product)} type="button">{product.available ? "Add to bag" : "Unavailable"} <ArrowUpRight size={14} /></button>
-              </div>
-            </article>
-          ))}
+          {products.map((product) => {
+            const copy = localizedMenuProduct(product, language);
+            const categoryItem = menuCategories.find((item) => item.slug === product.category);
+            const localizedCategory = categoryItem ? localizedMenuCategory(categoryItem, language) : null;
+            return (
+              <article className={`product-card ${product.available === false ? "unavailable" : ""}`} key={product.slug}>
+                <Link href={`/menu/${product.slug}?lang=${language}`} className="product-photo">
+                  <Image src={imageUrl(product.image, 700)} alt={`Menu reference image for ${product.name}`} fill sizes="(max-width: 700px) 90vw, 33vw" />
+                  <span className="product-photo-note">{ui.menuReference}</span>
+                  <span className="product-status">{product.available === true ? ui.available : product.available === false ? ui.unavailableStatus : ui.availability}</span>
+                </Link>
+                <div className="product-info">
+                  <div className="product-title-row"><h2><Link className={`menu-localized-copy lang-${language}`} href={`/menu/${product.slug}?lang=${language}`}>{copy.name}</Link><span className={`product-name-secondary ${language === "en" ? "kannada-copy" : "menu-secondary"}`}>{copy.secondaryName}</span></h2><span>{formatRupees(product.priceRupees)}</span></div>
+                  <p className={`product-description-en menu-localized-copy lang-${language}`}>{copy.description}</p>
+                  <p className={`product-description-secondary ${language === "en" ? "kannada-copy" : "menu-secondary"}`}>{copy.secondaryDescription}</p>
+                  <div className="product-meta"><span className={`menu-localized-copy lang-${language}`}>{localizedCategory?.name}</span><span>{product.vegetarian === null ? ui.dietary : ui.vegetarian}</span></div>
+                  <button className="button button-dark product-add" disabled={product.available === false} onClick={() => addItem(product)} type="button">{product.available === false ? ui.unavailable : ui.addToBag} <ArrowUpRight size={14} /></button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       ) : (
         <div className="menu-empty">
           <span className="empty-flower">✳</span>
-          <h2>{search ? "Nothing found just yet." : "A lovely menu is on its way."}</h2>
-          <p>{search ? "Try another search, or choose a different category." : "More South Indian meals, Chinese dishes, tea and coffee will be added as their menu details are confirmed."}</p>
-          {search && <button className="text-link" type="button" onClick={() => setSearch("")}>Clear search <ArrowUpRight size={14} /></button>}
+          <h2 className={`menu-localized-copy lang-${language}`}>{search ? ui.emptySearchTitle : ui.emptyMenuTitle}</h2>
+          <p className={`menu-localized-copy lang-${language}`}>{search ? ui.emptySearchDescription : ui.emptyMenuDescription}</p>
+          {search && <button className="text-link" type="button" onClick={() => setSearch("")}>{ui.clearSearch} <ArrowUpRight size={14} /></button>}
         </div>
       )}
-      <div className="menu-footnote"><span>✳</span><p>Dietary information, ingredients and availability will be confirmed by Kaveri Cafe. Please contact the café with allergy questions.</p></div>
+      <div className="menu-footnote"><span>✳</span><p className={`menu-localized-copy lang-${language}`}>{ui.menuFootnote}</p></div>
     </div>
   );
 }

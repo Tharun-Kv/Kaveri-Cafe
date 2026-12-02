@@ -11,6 +11,7 @@ export default function HomePage() {
           <span className="eyebrow"><i /> TIFFINS · MEALS · FILTER COFFEE</span>
           <h1>A little taste<br />of <em>happiness,</em><br />every day.</h1>
           <p>Your neighbourhood spot for vegetarian South Indian tiffin, meals, Chinese dishes, tea and coffee.</p>
+          <p className="kannada-copy hero-kannada">ದಕ್ಷಿಣ ಭಾರತದ ಸಸ್ಯಾಹಾರಿ ತಿಂಡಿ, ಊಟ, ಚೈನೀಸ್ ತಿನಿಸು, ಚಹಾ ಮತ್ತು ಕಾಫಿಗಾಗಿ ನಿಮ್ಮ ಆತ್ಮೀಯ ತಾಣ.</p>
           <div className="hero-actions">
             <Link href="/menu" className="button button-dark">Explore our menu <ArrowUpRight size={16} /></Link>
             <Link href="/cart" className="button button-light">Start an order <ArrowRight size={16} /></Link>
@@ -19,14 +20,14 @@ export default function HomePage() {
         </div>
         <div className="hero-visual">
           <Image
-            src={imageUrl("photo-1495474472287-4d71bcdd2085", 1500)}
-            alt="A cup of coffee on a café table"
+            src={imageUrl("/images/kaveri-menu/meals.webp", 1500)}
+            alt="A traditional South Indian meal from the Kaveri Cafe menu"
             fill priority sizes="(max-width: 800px) 100vw, 55vw"
             className="hero-image"
           />
           <div className="hero-stamp"><span>GOOD FOOD</span><b>✳</b><span>GOOD MOOD</span></div>
           <div className="image-caption"><span>01 / A moment to yourself</span><span>☼</span></div>
-          <div className="hero-image-credit">Illustrative photography</div>
+          <div className="hero-image-credit">FROM OUR MENU</div>
         </div>
         <a className="hero-scroll" href="#welcome"><span>SCROLL TO EXPLORE</span><ArrowDown size={14} /></a>
       </section>
@@ -60,16 +61,16 @@ export default function HomePage() {
                 <span className="category-number">0{index + 1}</span>
                 <span className="category-arrow"><ArrowUpRight size={18} /></span>
               </div>
-              <div className="category-copy"><h3>{category.title}</h3><p>{category.copy}</p></div>
+              <div className="category-copy"><h3>{category.title}</h3><p className="category-copy-kn kannada-copy">{category.titleKannada}</p><p>{category.copy}</p><p className="category-copy-kn kannada-copy">{category.copyKannada}</p></div>
             </Link>
           ))}
         </div>
-        <p className="small-note">Menu photos are illustrative. Ask the café about current availability and unlisted Chinese dishes.</p>
+        <p className="small-note">Food images come from the supplied café menu. Ask the café about current availability and unlisted Chinese dishes.</p>
       </section>
 
       <section className="bestsellers-section">
         <div className="bestseller-image">
-          <Image src={imageUrl("photo-1668236543090-82eba5ee5976", 1200)} alt="South Indian dosa served on a plate" fill sizes="(max-width: 800px) 100vw, 50vw" />
+          <Image src={imageUrl("/images/kaveri-menu/dosa.webp", 1200)} alt="Dosa from the Kaveri Cafe menu" fill sizes="(max-width: 800px) 100vw, 50vw" />
           <span className="photo-tag">SOUTH INDIAN TIFFIN FAVOURITES</span>
         </div>
         <div className="bestseller-copy">
@@ -137,12 +138,12 @@ export default function HomePage() {
             </Link>
           ))}
         </div>
-        <p className="small-note">Illustrative photography shown until café photography is provided.</p>
+        <p className="small-note">Food imagery shown here is from the menu PDF supplied by the café.</p>
       </section>
 
       <section className="final-cta">
         <div><span className="eyebrow eyebrow-light"><i /> YOUR NEXT LITTLE HAPPY MOMENT</span><h2>Come as you are.<br /><em>Leave a little happier.</em></h2></div>
-        <div className="final-cta-actions"><p>We can’t wait to welcome you in.</p><Link href="/contact" className="button button-cream">Plan your visit <ArrowUpRight size={16} /></Link></div>
+        <div className="final-cta-actions"><p>We can’t wait to welcome you in.</p><Link href="/contact" className="button button-cream">Plan your visit <ArrowUpRight size={16} /></Link><Link href="/catering" className="text-link catering-cta-link">Catering & bulk orders <ArrowUpRight size={14} /></Link></div>
         <span className="cta-flower">✳</span>
       </section>
     </>

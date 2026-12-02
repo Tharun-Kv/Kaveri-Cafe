@@ -7,7 +7,7 @@ export const metadata = { title: "Gallery", description: "A visual moodboard of 
 export default function GalleryPage() {
   return (
     <div className="inner-page gallery-page">
-      <PageHeading eyebrow="A FEAST FOR THE EYES" title="A little look around." description="The colours, comforts and small moments that make a café day. Our own Kaveri Cafe photos will be added here soon." />
+      <PageHeading eyebrow="A FEAST FOR THE EYES" title="A little look around." description="Food imagery from the menu supplied by Kaveri Cafe, paired with a palette inspired by its logo." />
       <div className="gallery-grid">
         {galleryImages.map((photo, index) => (
           <figure className={`gallery-figure gallery-figure-${index + 1}`} key={photo.id}>
@@ -16,7 +16,7 @@ export default function GalleryPage() {
           </figure>
         ))}
       </div>
-      <div className="gallery-disclaimer"><span>✳</span><p>These images are illustrative photography, not photos of Kaveri Cafe or confirmed menu items. Replace them with the café’s own images before launch.</p></div>
+      <div className="gallery-disclaimer"><span>✳</span><p>Food images are from the supplied menu and are shown as menu references. Café interior and custom-cake photography remain illustrative.</p></div>
       <div className="social-callout"><span className="eyebrow"><i /> KEEP IN TOUCH</span><h2>A little more <em>Kaveri.</em></h2>{siteConfig.instagramUrl ? <a href={siteConfig.instagramUrl} target="_blank" rel="noreferrer" className="button button-dark">Follow along <span aria-hidden="true">↗</span></a> : <p>Instagram link coming soon.</p>}</div>
     </div>
   );

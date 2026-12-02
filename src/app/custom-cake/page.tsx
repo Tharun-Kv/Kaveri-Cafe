@@ -5,9 +5,9 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowUpRight, CakeSlice, Check, Upload } from "lucide-react";
 import { PageHeading } from "@/components/page-heading";
-import { galleryImages, imageUrl, whatsappHref } from "@/lib/site-data";
+import { cakeInspirationImages, imageUrl, whatsappHref } from "@/lib/site-data";
 
-const inspirationImages = galleryImages.slice(1, 5);
+const inspirationImages = cakeInspirationImages;
 
 export default function CustomCakePage() {
   const [form, setForm] = useState({ name: "", phone: "", flavour: "", size: "", style: "", preference: "", fulfilment: "", message: "", date: "" });

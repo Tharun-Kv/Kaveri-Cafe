@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import {
+  DM_Sans,
+  Lora,
+  Noto_Sans_Devanagari,
+  Noto_Sans_Kannada,
+  Noto_Sans_Telugu
+} from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Providers } from "@/app/providers";
 import { siteConfig } from "@/lib/site-data";
 import "./globals.css";
 
-const display = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-display", weight: ["400", "500", "600", "700"] });
+const display = Lora({ subsets: ["latin"], variable: "--font-display", weight: ["400", "500", "600", "700"] });
 const body = DM_Sans({ subsets: ["latin"], variable: "--font-body" });
+const kannada = Noto_Sans_Kannada({ subsets: ["kannada"], variable: "--font-kannada", weight: ["400", "500", "600", "700"] });
+const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari", weight: ["400", "500", "600", "700"] });
+const telugu = Noto_Sans_Telugu({ subsets: ["telugu"], variable: "--font-telugu", weight: ["400", "500", "600", "700"] });
 
 export const metadata: Metadata = {
   title: { default: "Kaveri Cafe | A Little Taste of Happiness", template: "%s | Kaveri Cafe" },
@@ -30,7 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
 
   return (
     <html lang="en">
-      <body className={`${display.variable} ${body.variable}`}>
+      <body className={`${display.variable} ${body.variable} ${kannada.variable} ${devanagari.variable} ${telugu.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd) }} />
         <Providers>
           <SiteHeader />

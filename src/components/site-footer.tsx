@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Instagram, MapPin } from "lucide-react";
 import { siteConfig } from "@/lib/site-data";
@@ -8,7 +9,7 @@ export function SiteFooter() {
       <div className="footer-main">
         <div className="footer-brand">
           <Link href="/" className="brand brand-footer">
-            <span className="brand-mark" aria-hidden="true">K</span>
+            <Image className="brand-mark" src="/images/kaveri-menu/kaveri-cafe-mark.png" alt="" aria-hidden="true" width={52} height={52} quality={100} />
             <span className="brand-copy"><strong>Kaveri</strong><small>CAFE</small></span>
           </Link>
           <p>A little taste of happiness,<br />whenever you need it.</p>
@@ -19,7 +20,7 @@ export function SiteFooter() {
         </div>
         <div className="footer-col">
           <span className="footer-label">Let’s connect</span>
-          <Link href="/custom-cake">Custom cake orders</Link><Link href="/contact">Contact us</Link>
+          <Link href="/custom-cake">Custom cake orders</Link><Link href="/catering">Catering & bulk orders</Link><Link href="/contact">Contact us</Link>
           {siteConfig.instagramUrl ? <a href={siteConfig.instagramUrl} target="_blank" rel="noreferrer">Instagram <Instagram size={13} /></a> : <span className="muted">Instagram details coming soon</span>}
         </div>
         <div className="footer-note">
@@ -33,7 +34,7 @@ export function SiteFooter() {
         <span>Made for little everyday joys <span className="footer-flower">✳</span></span>
         <a href={siteConfig.mapsUrl} target="_blank" rel="noreferrer"><MapPin size={13} /> Find us on Google</a>
       </div>
-      <p className="image-disclaimer">Photography is illustrative and will be replaced with Kaveri Cafe’s own imagery before launch.</p>
+      <p className="image-disclaimer">Menu imagery is from the cafe’s supplied menu. Interior and custom-cake photos are illustrative.</p>
     </footer>
   );
 }
