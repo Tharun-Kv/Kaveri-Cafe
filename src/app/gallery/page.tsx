@@ -1,8 +1,13 @@
 import Image from "next/image";
 import { PageHeading } from "@/components/page-heading";
 import { galleryImages, imageUrl, siteConfig } from "@/lib/site-data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Gallery", description: "A visual moodboard of café moments, treats and coffee." };
+export const metadata = pageMetadata(
+  "Food Gallery",
+  "View menu photographs and illustrative cafe imagery from Kaveri Cafe’s South Indian food collection.",
+  "/gallery"
+);
 
 export default function GalleryPage() {
   return (
@@ -16,7 +21,7 @@ export default function GalleryPage() {
           </figure>
         ))}
       </div>
-      <div className="gallery-disclaimer"><span>✳</span><p>Food images are from the supplied menu and are shown as menu references. Café interior and custom-cake photography remain illustrative.</p></div>
+      <div className="gallery-disclaimer"><span>✳</span><p>Food images are from the supplied menu and are shown as menu references.</p></div>
       <div className="social-callout"><span className="eyebrow"><i /> KEEP IN TOUCH</span><h2>A little more <em>Kaveri.</em></h2>{siteConfig.instagramUrl ? <a href={siteConfig.instagramUrl} target="_blank" rel="noreferrer" className="button button-dark">Follow along <span aria-hidden="true">↗</span></a> : <p>Instagram link coming soon.</p>}</div>
     </div>
   );

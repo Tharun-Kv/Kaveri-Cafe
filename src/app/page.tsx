@@ -2,6 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Heart, Leaf, Sparkles } from "lucide-react";
 import { categoryCards, customerStories, galleryImages, imageUrl, specialOffers } from "@/lib/site-data";
+import { pageMetadata, seoMenuCategories, withVerifiedServiceArea } from "@/lib/seo";
+
+export const metadata = pageMetadata(
+  withVerifiedServiceArea("South Indian Breakfast, Dosa & Filter Coffee"),
+  withVerifiedServiceArea("Explore Kaveri Cafe’s official menu of South Indian tiffins, idli, dosa, Karnataka meals, rice specialties, savoury snacks and filter coffee, with listed prices"),
+  "/",
+  "/images/kaveri-menu/meals.webp"
+);
 
 export default function HomePage() {
   return (
@@ -9,9 +17,9 @@ export default function HomePage() {
       <section className="hero">
         <div className="hero-copy">
           <span className="eyebrow"><i /> TIFFINS · MEALS · FILTER COFFEE</span>
-          <h1>A little taste<br />of <em>happiness,</em><br />every day.</h1>
-          <p>Your neighbourhood spot for vegetarian South Indian tiffin, meals, Chinese dishes, tea and coffee.</p>
-          <p className="kannada-copy hero-kannada">ದಕ್ಷಿಣ ಭಾರತದ ಸಸ್ಯಾಹಾರಿ ತಿಂಡಿ, ಊಟ, ಚೈನೀಸ್ ತಿನಿಸು, ಚಹಾ ಮತ್ತು ಕಾಫಿಗಾಗಿ ನಿಮ್ಮ ಆತ್ಮೀಯ ತಾಣ.</p>
+          <h1 className="hero-seo-title">Authentic South Indian<br /><em>Tiffins, Meals &</em><br />Filter Coffee at<br />Kaveri Cafe</h1>
+          <p>Explore Kaveri Cafe’s official menu of South Indian tiffins, meals, rice specialties, savoury snacks and filter coffee.</p>
+          <p className="kannada-copy hero-kannada">ದಕ್ಷಿಣ ಭಾರತದ ತಿಂಡಿ, ಊಟ, ಅನ್ನದ ವಿಶೇಷಗಳು, ಖಾರದ ತಿಂಡಿಗಳು ಮತ್ತು ಫಿಲ್ಟರ್ ಕಾಫಿಗಾಗಿ ನಿಮ್ಮ ಆತ್ಮೀಯ ತಾಣ.</p>
           <div className="hero-actions">
             <Link href="/menu" className="button button-dark">Explore our menu <ArrowUpRight size={16} /></Link>
             <Link href="/cart" className="button button-light">Start an order <ArrowRight size={16} /></Link>
@@ -35,7 +43,7 @@ export default function HomePage() {
       <section className="welcome-section section-pad" id="welcome">
         <div className="welcome-top">
           <span className="eyebrow"><i /> A PLACE TO PAUSE</span>
-          <span className="section-index">01 — 07</span>
+          <span className="section-index">01 — 06</span>
         </div>
         <div className="welcome-content">
           <h2>Some days call for<br />a little <em>something</em><br />special.</h2>
@@ -50,12 +58,14 @@ export default function HomePage() {
 
       <section className="categories-section section-pad">
         <div className="section-heading">
-          <div><span className="eyebrow"><i /> PURE VEGETARIAN COMFORT FOOD</span><h2>Familiar favourites,<br /><em>made for your day.</em></h2></div>
+          <div><span className="eyebrow"><i /> PURE VEGETARIAN COMFORT FOOD</span>          <h2>Explore Our<br /><em>South Indian Menu.</em></h2></div>
           <Link href="/menu" className="text-link">See the menu <ArrowUpRight size={15} /></Link>
         </div>
         <div className="category-grid">
-          {categoryCards.map((category, index) => (
-            <Link className={`category-card category-card-${index + 1}`} href={`/menu?category=${category.slug}`} key={category.slug}>
+          {categoryCards.map((category, index) => {
+            const seoCategory = seoMenuCategories.find((item) => item.category === category.slug);
+            return (
+            <Link className={`category-card category-card-${index + 1}`} href={seoCategory ? `/menu/category/${seoCategory.slug}` : "/menu"} key={category.slug}>
               <div className="category-image-wrap">
                 <Image src={imageUrl(category.image, 850)} alt={category.imageAlt} fill sizes="(max-width: 700px) 90vw, 33vw" />
                 <span className="category-number">0{index + 1}</span>
@@ -63,9 +73,10 @@ export default function HomePage() {
               </div>
               <div className="category-copy"><h3>{category.title}</h3><p className="category-copy-kn kannada-copy">{category.titleKannada}</p><p>{category.copy}</p><p className="category-copy-kn kannada-copy">{category.copyKannada}</p></div>
             </Link>
-          ))}
+            );
+          })}
         </div>
-        <p className="small-note">Food images come from the supplied café menu. Ask the café about current availability and unlisted Chinese dishes.</p>
+        <p className="small-note">Availability and any changes to the menu will be confirmed by the café.</p>
       </section>
 
       <section className="bestsellers-section">
@@ -75,8 +86,8 @@ export default function HomePage() {
         </div>
         <div className="bestseller-copy">
           <span className="eyebrow"><i /> A TASTE OF SOUTH INDIA</span>
-          <h2>Good food.<br /><em>Good company.</em></h2>
-          <p>Come by for South Indian tiffin and meals, vegetarian Chinese dishes, tea or coffee.</p>
+          <h2>Crispy South Indian<br /><em>Dosas.</em></h2>
+          <p>Come by for South Indian tiffin, traditional meals, savoury snacks and a cup of filter coffee.</p>
           <div className="bestseller-note"><span>✳</span><p>Try Idli (1 Pc) for ₹20 or a Plain Dosa for ₹40. Filter Coffee is ₹20.</p></div>
           <Link href="/menu" className="button button-outline">Browse the menu <ArrowRight size={15} /></Link>
           <span className="bestseller-side-note">A LITTLE SOMETHING FOR EVERYONE</span>
@@ -91,7 +102,7 @@ export default function HomePage() {
         <div className="values-grid">
           <article><span className="value-icon"><Leaf size={19} /></span><span className="value-number">01</span><h3>Made with care</h3><p>Thoughtful food, a welcoming space, and the little details that make a visit feel good.</p></article>
           <article><span className="value-icon"><Heart size={19} /></span><span className="value-number">02</span><h3>Room for everyone</h3><p>A comfortable place to catch up, take a breather, or simply enjoy your own company.</p></article>
-          <article><span className="value-icon"><Sparkles size={19} /></span><span className="value-number">03</span><h3>Everyday occasions</h3><p>Make an ordinary afternoon a little brighter—or let us help with a celebration cake.</p></article>
+          <article><span className="value-icon"><Sparkles size={19} /></span><span className="value-number">03</span><h3>Everyday occasions</h3><p>A welcoming stop for a quick bite, a shared meal, or your favourite cup of coffee.</p></article>
         </div>
         <p className="small-note">Our specific ingredient and preparation details will be shared once confirmed by the café.</p>
       </section>

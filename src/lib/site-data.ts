@@ -1,3 +1,5 @@
+import { menuProductImages } from "@/lib/menu-image-map";
+
 export type MenuLanguage = "en" | "kn" | "hi" | "te";
 
 export const menuLanguageOptions: Array<{ value: MenuLanguage; label: string }> = [
@@ -30,6 +32,13 @@ export type MenuProduct = {
   image: string;
   vegetarian: boolean | null;
   available: boolean | null;
+  portionOptions?: MenuPortionOption[];
+};
+
+export type MenuPortionOption = {
+  id: "half" | "full";
+  label: "Half" | "Full";
+  priceRupees: number;
 };
 
 export type CafeOffer = {
@@ -47,14 +56,22 @@ export type CustomerStory = {
 
 export const siteConfig = {
   name: "Kaveri Cafe",
-  tagline: "Authentic South Indian tiffins, meals & filter coffee.",
-  description:
-    "A pure vegetarian café serving South Indian tiffin and meals, Chinese dishes, tea and coffee.",
+  tagline: "Authentic South Indian Tiffins, Meals & Filter Coffee",
+  description: "Authentic South Indian tiffins, meals and filter coffee at Kaveri Cafe.",
   // Replace these empty values with verified business details before launch.
   phone: "",
   whatsappNumber: "",
   email: "",
   address: "",
+  locality: "",
+  city: "",
+  region: "",
+  postalCode: "",
+  addressCountry: "",
+  latitude: null as number | null,
+  longitude: null as number | null,
+  priceRange: "",
+  googleReviewUrl: "",
   mapsUrl: "https://share.google/VQDNgV93PSCRmhUpo",
   instagramUrl: "",
   openingHours: "",
@@ -78,29 +95,29 @@ export const menuCategories: MenuCategory[] = [
   { slug: "rice-specialties", name: "Rice specialties", nameKannada: "ಅನ್ನದ ವಿಶೇಷಗಳು", nameHindi: "चावल के विशेष व्यंजन", nameTelugu: "అన్నం ప్రత్యేక వంటకాలు", description: "Rice dishes, half or full portion", descriptionKannada: "ಅರ್ಧ ಅಥವಾ ಪೂರ್ಣ ಪ್ರಮಾಣದ ಅನ್ನದ ತಿನಿಸುಗಳು", descriptionHindi: "आधा या पूरा हिस्सा चुनें", descriptionTelugu: "సగం లేదా పూర్తి పరిమాణంలో అన్నం వంటకాలు" },
   { slug: "savory-snacks", name: "Savoury snacks", nameKannada: "ಖಾರದ ತಿಂಡಿಗಳು", nameHindi: "नमकीन स्नैक्स", nameTelugu: "కారం రుచుల అల్పాహారాలు", description: "A little something savoury", descriptionKannada: "ರುಚಿಕರವಾದ ಖಾರದ ತಿಂಡಿಗಳು", descriptionHindi: "कुछ चटपटा और स्वादिष्ट", descriptionTelugu: "కొంచెం కారం రుచిగల చిరుతిండి" },
   { slug: "hot-beverages", name: "Hot beverages", nameKannada: "ಬಿಸಿ ಪಾನೀಯಗಳು", nameHindi: "गर्म पेय", nameTelugu: "వేడి పానీయాలు", description: "Filter coffee, tea and more", descriptionKannada: "ಫಿಲ್ಟರ್ ಕಾಫಿ, ಚಹಾ ಮತ್ತು ಇತರೆ ಪಾನೀಯಗಳು", descriptionHindi: "फ़िल्टर कॉफ़ी, चाय और अन्य पेय", descriptionTelugu: "ఫిల్టర్ కాఫీ, టీ మరియు ఇతర పానీయాలు" },
-  { slug: "chinese", name: "Chinese", nameKannada: "ಚೈನೀಸ್", nameHindi: "शाकाहारी चाइनीज़", nameTelugu: "శాకాహార చైనీస్", description: "Vegetarian Chinese dishes", descriptionKannada: "ಸಸ್ಯಾಹಾರಿ ಚೈನೀಸ್ ತಿನಿಸುಗಳು", descriptionHindi: "शाकाहारी चाइनीज़ व्यंजन", descriptionTelugu: "శాకాహార చైనీస్ వంటకాలు" },
 ];
 
 type MenuProductEntry = Pick<MenuProduct, "slug" | "name" | "nameKannada" | "priceRupees"> & {
   description?: string;
   descriptionKannada?: string;
-  image?: string;
+  portionOptions?: MenuPortionOption[];
 };
 
-function makeProducts(
-  category: string,
-  image: string,
-  entries: MenuProductEntry[]
-): MenuProduct[] {
-  return entries.map((entry) => ({
-    ...entry,
-    description: entry.description ?? "A pure vegetarian Kaveri Cafe favourite.",
-    descriptionKannada: entry.descriptionKannada ?? "ಕಾವೇರಿ ಕೆಫೆಯ ಶುದ್ಧ ಸಸ್ಯಾಹಾರಿ ಮೆಚ್ಚಿನ ಆಯ್ಕೆ.",
-    category,
-    image: entry.image ?? image,
-    vegetarian: true,
-    available: null
-  }));
+function makeProducts(category: string, entries: MenuProductEntry[]): MenuProduct[] {
+  return entries.map((entry) => {
+    const image = menuProductImages[entry.slug];
+    if (!image) throw new Error(`Missing menu image mapping for ${entry.slug}`);
+    return {
+      ...entry,
+      description: entry.description ?? "A pure vegetarian Kaveri Cafe favourite.",
+      descriptionKannada: entry.descriptionKannada ?? "ಕಾವೇರಿ ಕೆಫೆಯ ಶುದ್ಧ ಸಸ್ಯಾಹಾರಿ ಮೆಚ್ಚಿನ ಆಯ್ಕೆ.",
+      category,
+      image,
+      vegetarian: true,
+      available: null,
+      portionOptions: entry.portionOptions
+    };
+  });
 }
 
 const riceSpecialties = [
@@ -112,43 +129,37 @@ const riceSpecialties = [
   { slug: "pongal", name: "Pongal", nameKannada: "ಪೊಂಗಲ್" },
   { slug: "vangi-bath", name: "Vangi Bath", nameKannada: "ವಾಂಗಿ ಬಾತ್" },
   { slug: "curd-rice", name: "Curd Rice", nameKannada: "ಮೊಸರು ಅನ್ನ" }
-].flatMap(({ slug, name, nameKannada }): MenuProductEntry[] => [
-  {
-    slug: `${slug}-half`,
-    name: `${name} · Half Portion`,
-    nameKannada: `${nameKannada} · ಅರ್ಧ ಪ್ರಮಾಣ`,
-    priceRupees: 50,
-    description: "Half portion.",
-    descriptionKannada: "ಅರ್ಧ ಪ್ರಮಾಣ."
-  },
-  {
-    slug: `${slug}-full`,
-    name: `${name} · Full Portion`,
-    nameKannada: `${nameKannada} · ಪೂರ್ಣ ಪ್ರಮಾಣ`,
-    priceRupees: 70,
-    description: "Full portion.",
-    descriptionKannada: "ಪೂರ್ಣ ಪ್ರಮಾಣ."
-  }
-]);
+].map(({ slug, name, nameKannada }): MenuProductEntry => ({
+  slug,
+  name,
+  nameKannada,
+  priceRupees: 50,
+  description: "Choose a half or full portion.",
+  descriptionKannada: "ಅರ್ಧ ಅಥವಾ ಪೂರ್ಣ ಪ್ರಮಾಣವನ್ನು ಆರಿಸಿ.",
+  portionOptions: [
+    { id: "half", label: "Half", priceRupees: 50 },
+    { id: "full", label: "Full", priceRupees: 70 }
+  ]
+}));
 
 export const menuProducts: MenuProduct[] = [
-  ...makeProducts("morning-tiffins", "/images/kaveri-menu/idli.webp", [
+  ...makeProducts("morning-tiffins", [
     { slug: "idli-one-piece", name: "Idli (1 Pc)", nameKannada: "ಇಡ್ಲಿ (1 ಪೀಸ್)", priceRupees: 20 },
     { slug: "idli-two-pieces", name: "Idli (2 Pcs)", nameKannada: "ಇಡ್ಲಿ (2 ಪೀಸ್)", priceRupees: 40 },
-    { slug: "uddina-vada", name: "Uddina Vada (1 Pc)", nameKannada: "ಉದ್ದಿನ ವಡೆ (1 ಪೀಸ್)", priceRupees: 30, image: "/images/kaveri-menu/vada.webp" },
-    { slug: "idli-vada-combo", name: "Idli Vada Combo", nameKannada: "ಇಡ್ಲಿ ವಡೆ ಕಾಂಬೋ", priceRupees: 60, image: "/images/kaveri-menu/vada.webp" },
+    { slug: "uddina-vada", name: "Uddina Vada (1 Pc)", nameKannada: "ಉದ್ದಿನ ವಡೆ (1 ಪೀಸ್)", priceRupees: 30 },
+    { slug: "idli-vada-combo", name: "Idli Vada Combo", nameKannada: "ಇಡ್ಲಿ ವಡೆ ಕಾಂಬೋ", priceRupees: 60 },
     { slug: "rava-idli", name: "Rava Idli (1 Pc)", nameKannada: "ರವಾ ಇಡ್ಲಿ (1 ಪೀಸ್)", priceRupees: 60 },
     { slug: "tatte-idli-one-piece", name: "Tatte Idli (1 Pc)", nameKannada: "ತಟ್ಟೆ ಇಡ್ಲಿ (1 ಪೀಸ್)", priceRupees: 30 },
     { slug: "tatte-idli-two-pieces", name: "Tatte Idli (2 Pcs)", nameKannada: "ತಟ್ಟೆ ಇಡ್ಲಿ (2 ಪೀಸ್)", priceRupees: 50 },
     { slug: "ghee-pudi-tatte-idli", name: "Ghee Pudi Tatte Idli", nameKannada: "ತುಪ್ಪದ ಪುಡಿ ತಟ್ಟೆ ಇಡ್ಲಿ", priceRupees: 50 },
     { slug: "ghee-pudi-idli-two-pieces", name: "Ghee Pudi Idli (2 Pcs)", nameKannada: "ತುಪ್ಪದ ಪುಡಿ ಇಡ್ಲಿ (2 ಪೀಸ್)", priceRupees: 50 },
-    { slug: "khara-bath", name: "Khara Bath", nameKannada: "ಖಾರಾ ಬಾತ್", priceRupees: 30, image: "/images/kaveri-menu/rice.webp" },
-    { slug: "kesari-bath", name: "Kesari Bath", nameKannada: "ಕೇಸರಿ ಬಾತ್", priceRupees: 35, image: "/images/kaveri-menu/rice.webp" },
-    { slug: "chow-chow-bath", name: "Chow-Chow Bath", nameKannada: "ಚೌ ಚೌ ಬಾತ್", priceRupees: 60, image: "/images/kaveri-menu/rice.webp" },
-    { slug: "shavige-bath", name: "Shavige Bath", nameKannada: "ಶಾವಿಗೆ ಬಾತ್", priceRupees: 50, image: "/images/kaveri-menu/rice.webp" },
-    { slug: "poori-saagu", name: "Poori Saagu", nameKannada: "ಪೂರಿ ಸಾಗು", priceRupees: 70, image: "/images/kaveri-menu/meals.webp" }
+    { slug: "khara-bath", name: "Khara Bath", nameKannada: "ಖಾರಾ ಬಾತ್", priceRupees: 30 },
+    { slug: "kesari-bath", name: "Kesari Bath", nameKannada: "ಕೇಸರಿ ಬಾತ್", priceRupees: 35 },
+    { slug: "chow-chow-bath", name: "Chow-Chow Bath", nameKannada: "ಚೌ ಚೌ ಬಾತ್", priceRupees: 60 },
+    { slug: "shavige-bath", name: "Shavige Bath", nameKannada: "ಶಾವಿಗೆ ಬಾತ್", priceRupees: 50 },
+    { slug: "poori-saagu", name: "Poori Saagu", nameKannada: "ಪೂರಿ ಸಾಗು", priceRupees: 70 }
   ]),
-  ...makeProducts("dosas", "/images/kaveri-menu/dosa.webp", [
+  ...makeProducts("dosas", [
     { slug: "plain-dosa", name: "Plain Dosa", nameKannada: "ಸರಳ ದೋಸೆ", priceRupees: 40 },
     { slug: "kali-dosa", name: "Kali Dosa", nameKannada: "ಕಾಳಿ ದೋಸೆ", priceRupees: 50 },
     { slug: "set-dosa", name: "Set Dosa", nameKannada: "ಸೆಟ್ ದೋಸೆ", priceRupees: 70 },
@@ -160,7 +171,7 @@ export const menuProducts: MenuProduct[] = [
     { slug: "butter-dosa", name: "Butter Dosa", nameKannada: "ಬೆಣ್ಣೆ ದೋಸೆ", priceRupees: 90 },
     { slug: "kaveri-special-dosa", name: "Kaveri Special Dosa", nameKannada: "ಕಾವೇರಿ ಸ್ಪೆಷಲ್ ದೋಸೆ", priceRupees: 100 }
   ]),
-  ...makeProducts("meals", "/images/kaveri-menu/meals.webp", [
+  ...makeProducts("meals", [
     {
       slug: "kaveri-full-meals",
       name: "Kaveri Full Meals",
@@ -178,21 +189,21 @@ export const menuProducts: MenuProduct[] = [
       descriptionKannada: "ಬಿಳಿ ಅನ್ನ, ಸಾಂಬಾರ್, ಹಪ್ಪಳ ಮತ್ತು ಉಪ್ಪಿನಕಾಯಿ."
     }
   ]),
-  ...makeProducts("rice-specialties", "/images/kaveri-menu/rice.webp", riceSpecialties),
-  ...makeProducts("savory-snacks", "/images/kaveri-menu/vada.webp", [
+  ...makeProducts("rice-specialties", riceSpecialties),
+  ...makeProducts("savory-snacks", [
     { slug: "bajji-two-pieces", name: "Bajji (2 Pcs)", nameKannada: "ಬಜ್ಜಿ (2 ಪೀಸ್)", priceRupees: 20 },
     { slug: "maddur-vada", name: "Maddur Vada", nameKannada: "ಮದ್ದೂರು ವಡೆ", priceRupees: 25 },
     { slug: "special-maddur-vada", name: "Special Maddur Vada", nameKannada: "ವಿಶೇಷ ಮದ್ದೂರು ವಡೆ", priceRupees: 40 },
     { slug: "masala-vada-four-pieces", name: "Masala Vada (4 Pcs)", nameKannada: "ಮಸಾಲೆ ವಡೆ (4 ಪೀಸ್)", priceRupees: 30 },
-    { slug: "mangalore-buns", name: "Mangalore Buns", nameKannada: "ಮಂಗಳೂರು ಬನ್ಸ್", priceRupees: 50, image: "/images/kaveri-menu/meals.webp" },
+    { slug: "mangalore-buns", name: "Mangalore Buns", nameKannada: "ಮಂಗಳೂರು ಬನ್ಸ್", priceRupees: 50 },
     { slug: "bonda-soup", name: "Bonda Soup", nameKannada: "ಬೋಂಡಾ ಸೂಪ್", priceRupees: 50 },
     { slug: "goli-bajji-four-pieces", name: "Goli Bajji (4 Pcs)", nameKannada: "ಗೋಳಿ ಬಜ್ಜಿ (4 ಪೀಸ್)", priceRupees: 50 },
     { slug: "mangalore-bonda-two-pieces", name: "Mangalore Bonda (2 Pcs)", nameKannada: "ಮಂಗಳೂರು ಬೋಂಡಾ (2 ಪೀಸ್)", priceRupees: 50 },
-    { slug: "chapati", name: "Chapati", nameKannada: "ಚಪಾತಿ", priceRupees: 40, image: "/images/kaveri-menu/meals.webp" },
-    { slug: "ragi-mudde", name: "Ragi Mudde", nameKannada: "ರಾಗಿ ಮುದ್ದೆ", priceRupees: 40, image: "/images/kaveri-menu/meals.webp" },
-    { slug: "poori", name: "Poori", nameKannada: "ಪೂರಿ", priceRupees: 40, image: "/images/kaveri-menu/meals.webp" }
+    { slug: "chapati", name: "Chapati", nameKannada: "ಚಪಾತಿ", priceRupees: 40 },
+    { slug: "ragi-mudde", name: "Ragi Mudde", nameKannada: "ರಾಗಿ ಮುದ್ದೆ", priceRupees: 40 },
+    { slug: "poori", name: "Poori", nameKannada: "ಪೂರಿ", priceRupees: 40 }
   ]),
-  ...makeProducts("hot-beverages", "/images/kaveri-menu/coffee.webp", [
+  ...makeProducts("hot-beverages", [
     { slug: "filter-coffee", name: "Filter Coffee", nameKannada: "ಫಿಲ್ಟರ್ ಕಾಫಿ", priceRupees: 20 },
     { slug: "black-coffee", name: "Black Coffee", nameKannada: "ಬ್ಲ್ಯಾಕ್ ಕಾಫಿ", priceRupees: 20 },
     { slug: "tea", name: "Tea", nameKannada: "ಚಹಾ", priceRupees: 20 },
@@ -202,75 +213,6 @@ export const menuProducts: MenuProduct[] = [
     { slug: "boost", name: "Boost", nameKannada: "ಬೂಸ್ಟ್", priceRupees: 25 }
   ])
 ];
-
-const menuProductImages: Record<string, string> = {
-  "idli-one-piece": "/images/kaveri-menu/idli.webp",
-  "idli-two-pieces": "/images/kaveri-menu/idli-two.webp",
-  "uddina-vada": "/images/kaveri-menu/vada.webp",
-  "idli-vada-combo": "/images/kaveri-menu/mini-meals.webp",
-  "rava-idli": "/images/kaveri-menu/idli-illustration.webp",
-  "tatte-idli-one-piece": "/images/kaveri-menu/idli-two.webp",
-  "tatte-idli-two-pieces": "/images/kaveri-menu/idli.webp",
-  "ghee-pudi-tatte-idli": "/images/kaveri-menu/idli-illustration.webp",
-  "ghee-pudi-idli-two-pieces": "/images/kaveri-menu/idli-two.webp",
-  "khara-bath": "/images/kaveri-menu/rice-bowl.webp",
-  "kesari-bath": "/images/kaveri-menu/chow-chow-bath.webp",
-  "chow-chow-bath": "/images/kaveri-menu/chow-chow-bath.webp",
-  "shavige-bath": "/images/kaveri-menu/rice-bowl.webp",
-  "poori-saagu": "/images/kaveri-menu/meals.webp",
-  "plain-dosa": "/images/kaveri-menu/dosa.webp",
-  "kali-dosa": "/images/kaveri-menu/dosa-on-leaf.webp",
-  "set-dosa": "/images/kaveri-menu/dosa-triangle.webp",
-  "masala-dosa": "/images/kaveri-menu/dosa-illustration.webp",
-  "paper-dosa": "/images/kaveri-menu/dosa-on-leaf.webp",
-  "onion-dosa": "/images/kaveri-menu/dosa.webp",
-  "ghee-pudi-dosa": "/images/kaveri-menu/dosa-triangle.webp",
-  "paper-masala-dosa": "/images/kaveri-menu/dosa-illustration.webp",
-  "butter-dosa": "/images/kaveri-menu/dosa-on-leaf.webp",
-  "kaveri-special-dosa": "/images/kaveri-menu/dosa.webp",
-  "kaveri-full-meals": "/images/kaveri-menu/meals.webp",
-  "mini-meals": "/images/kaveri-menu/mini-meals.webp",
-  "veg-palav-half": "/images/kaveri-menu/pulao.webp",
-  "veg-palav-full": "/images/kaveri-menu/rice.webp",
-  "rice-bath-half": "/images/kaveri-menu/rice-bowl.webp",
-  "rice-bath-full": "/images/kaveri-menu/fried-rice.webp",
-  "puliyogare-half": "/images/kaveri-menu/fried-rice.webp",
-  "puliyogare-full": "/images/kaveri-menu/pulao.webp",
-  "chitranna-lemon-rice-half": "/images/kaveri-menu/rice.webp",
-  "chitranna-lemon-rice-full": "/images/kaveri-menu/rice-bowl.webp",
-  "bisibele-bath-half": "/images/kaveri-menu/bisi-bele-bath.webp",
-  "bisibele-bath-full": "/images/kaveri-menu/bisi-bele-bath.webp",
-  "pongal-half": "/images/kaveri-menu/rice-bowl.webp",
-  "pongal-full": "/images/kaveri-menu/rice.webp",
-  "vangi-bath-half": "/images/kaveri-menu/pulao.webp",
-  "vangi-bath-full": "/images/kaveri-menu/fried-rice.webp",
-  "curd-rice-half": "/images/kaveri-menu/rice.webp",
-  "curd-rice-full": "/images/kaveri-menu/rice-bowl.webp",
-  "bajji-two-pieces": "/images/kaveri-menu/vada-plate.webp",
-  "maddur-vada": "/images/kaveri-menu/vada.webp",
-  "special-maddur-vada": "/images/kaveri-menu/vada-plate.webp",
-  "masala-vada-four-pieces": "/images/kaveri-menu/vada.webp",
-  "mangalore-buns": "/images/kaveri-menu/meals.webp",
-  "bonda-soup": "/images/kaveri-menu/vada-plate.webp",
-  "goli-bajji-four-pieces": "/images/kaveri-menu/vada.webp",
-  "mangalore-bonda-two-pieces": "/images/kaveri-menu/vada-plate.webp",
-  chapati: "/images/kaveri-menu/meals.webp",
-  "ragi-mudde": "/images/kaveri-menu/meals.webp",
-  poori: "/images/kaveri-menu/meals.webp",
-  "filter-coffee": "/images/kaveri-menu/coffee.webp",
-  "black-coffee": "/images/kaveri-menu/tea-cup.webp",
-  tea: "/images/kaveri-menu/tea-cup.webp",
-  "special-tea": "/images/kaveri-menu/filter-coffee.webp",
-  "badam-milk": "/images/kaveri-menu/coffee.webp",
-  horlicks: "/images/kaveri-menu/tea-cup.webp",
-  boost: "/images/kaveri-menu/filter-coffee.webp"
-};
-
-for (const product of menuProducts) {
-  const image = menuProductImages[product.slug];
-  if (!image) throw new Error(`Missing menu image for ${product.slug}`);
-  product.image = image;
-}
 
 const translatedMenuWords: Record<"hi" | "te", Record<string, string>> = {
   hi: {
@@ -366,8 +308,8 @@ export const categoryCards = [
     titleKannada: "ಬೆಳಗಿನ ತಿಂಡಿಗಳು",
     copy: "Idli, vada, bath and traditional favourites.",
     copyKannada: "ಇಡ್ಲಿ, ವಡೆ, ಬಾತ್ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ತಿಂಡಿಗಳು.",
-    image: "/images/kaveri-menu/idli.webp",
-    imageAlt: "Idli from the Kaveri Cafe menu"
+    image: menuProductImages["idli-one-piece"],
+    imageAlt: "Illustrative photograph of South Indian idli served with chutney"
   },
   {
     slug: "dosas",
@@ -375,8 +317,8 @@ export const categoryCards = [
     titleKannada: "ಗರಿಗರಿಯಾದ ದೋಸೆಗಳು",
     copy: "Choose from a variety of dosa favourites.",
     copyKannada: "ವಿವಿಧ ದೋಸೆಗಳ ಮೆಚ್ಚಿನ ಆಯ್ಕೆಗಳಿಂದ ಆರಿಸಿ.",
-    image: "/images/kaveri-menu/dosa.webp",
-    imageAlt: "Dosa from the Kaveri Cafe menu"
+    image: menuProductImages["plain-dosa"],
+    imageAlt: "Illustrative photograph of a crisp South Indian dosa"
   },
   {
     slug: "meals",
@@ -384,8 +326,8 @@ export const categoryCards = [
     titleKannada: "ಸಾಂಪ್ರದಾಯಿಕ ಊಟಗಳು",
     copy: "Mini Meals and Kaveri Full Meals.",
     copyKannada: "ಮಿನಿ ಊಟ ಮತ್ತು ಕಾವೇರಿ ಪೂರ್ಣ ಊಟ.",
-    image: "/images/kaveri-menu/meals.webp",
-    imageAlt: "A South Indian meal from the Kaveri Cafe menu"
+    image: menuProductImages["kaveri-full-meals"],
+    imageAlt: "Illustrative photograph of a traditional South Indian meal"
   },
   {
     slug: "rice-specialties",
@@ -393,8 +335,8 @@ export const categoryCards = [
     titleKannada: "ಅನ್ನದ ವಿಶೇಷಗಳು",
     copy: "Choose a half or full portion of rice favourites.",
     copyKannada: "ಅರ್ಧ ಅಥವಾ ಪೂರ್ಣ ಪ್ರಮಾಣದಲ್ಲಿ ಅನ್ನದ ತಿನಿಸುಗಳನ್ನು ಆರಿಸಿ.",
-    image: "/images/kaveri-menu/fried-rice.webp",
-    imageAlt: "A traditional South Indian rice specialty from the Kaveri Cafe menu"
+    image: menuProductImages["veg-palav"],
+    imageAlt: "Illustrative photograph of vegetable palav"
   },
   {
     slug: "savory-snacks",
@@ -402,8 +344,8 @@ export const categoryCards = [
     titleKannada: "ಖಾರದ ತಿಂಡಿಗಳು",
     copy: "South Indian savouries for a little snack break.",
     copyKannada: "ತಿಂಡಿಯ ವಿರಾಮಕ್ಕೆ ದಕ್ಷಿಣ ಭಾರತದ ಖಾರದ ತಿಂಡಿಗಳು.",
-    image: "/images/kaveri-menu/vada.webp",
-    imageAlt: "A savoury snack from the Kaveri Cafe menu"
+    image: menuProductImages["maddur-vada"],
+    imageAlt: "Illustrative photograph of Maddur vada"
   },
   {
     slug: "hot-beverages",
@@ -411,18 +353,9 @@ export const categoryCards = [
     titleKannada: "ಚಹಾ ಮತ್ತು ಬಿಸಿ ಪಾನೀಯಗಳು",
     copy: "Filter coffee, tea and other hot drinks.",
     copyKannada: "ಫಿಲ್ಟರ್ ಕಾಫಿ, ಚಹಾ ಮತ್ತು ಇತರ ಬಿಸಿ ಪಾನೀಯಗಳು.",
-    image: "/images/kaveri-menu/coffee.webp",
-    imageAlt: "Filter coffee from the Kaveri Cafe menu"
+    image: menuProductImages["filter-coffee"],
+    imageAlt: "Illustrative photograph of South Indian filter coffee"
   },
-  {
-    slug: "chinese",
-    title: "Vegetarian Chinese",
-    titleKannada: "ಸಸ್ಯಾಹಾರಿ ಚೈನೀಸ್",
-    copy: "Chinese dishes are part of the Kaveri Cafe menu.",
-    copyKannada: "ಚೈನೀಸ್ ತಿನಿಸುಗಳು ಕಾವೇರಿ ಕೆಫೆಯ ಮೆನುವಿನಲ್ಲಿವೆ.",
-    image: "/images/kaveri-menu/rice.webp",
-    imageAlt: "Vegetarian fried rice shown in the Kaveri Cafe menu"
-  }
 ];
 
 export const galleryImages = [
@@ -434,15 +367,8 @@ export const galleryImages = [
   { id: "/images/kaveri-menu/coffee.webp", alt: "Filter coffee from the Kaveri Cafe menu" }
 ];
 
-export const cakeInspirationImages = [
-  { id: "photo-1578985545062-69928b1d9587", alt: "A decorated layer cake for design inspiration" },
-  { id: "photo-1535141192574-5d4897c12636", alt: "A celebration cake with decorative icing" },
-  { id: "photo-1571115177098-24ec42ed204d", alt: "A close-up of a decorated cake" },
-  { id: "photo-1602351447937-745cb720612f", alt: "A bakery-style celebration cake" }
-];
-
 export function imageUrl(id: string, width = 1000) {
-  if (id.startsWith("/")) return id;
+  if (id.startsWith("/") || id.startsWith("https://")) return id;
   return `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=82`;
 }
 

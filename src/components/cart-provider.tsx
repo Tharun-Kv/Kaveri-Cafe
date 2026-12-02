@@ -2,32 +2,59 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { menuProducts, type MenuProduct } from "@/lib/site-data";
+import { menuProducts, type MenuPortionOption, type MenuProduct } from "@/lib/site-data";
 
-type CartLine = { product: MenuProduct; quantity: number };
+type CartLine = { id: string; product: MenuProduct; quantity: number; portion?: MenuPortionOption };
 type CartContextValue = {
   items: CartLine[];
   count: number;
   subtotal: number;
   isReady: boolean;
   error: string;
-  addItem: (product: MenuProduct) => void;
-  setQuantity: (slug: string, quantity: number) => void;
-  removeItem: (slug: string) => void;
+  addItem: (product: MenuProduct, portionId?: MenuPortionOption["id"]) => void;
+  setQuantity: (lineId: string, quantity: number) => void;
+  removeItem: (lineId: string) => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
+
+export function cartLineId(product: MenuProduct, portion?: MenuPortionOption) {
+  return portion ? `${product.slug}:${portion.id}` : product.slug;
+}
+
+export function cartLinePrice(line: CartLine) {
+  return line.portion?.priceRupees ?? line.product.priceRupees;
+}
+
+function createCartLine(product: MenuProduct, quantity: number, portion?: MenuPortionOption): CartLine {
+  return { id: cartLineId(product, portion), product, quantity, portion };
+}
 
 function restoreCart(value: unknown): CartLine[] | null {
   if (!Array.isArray(value)) return null;
   const restored: CartLine[] = [];
   for (const entry of value) {
     if (!entry || typeof entry !== "object") return null;
-    const line = entry as { product?: { slug?: unknown }; quantity?: unknown };
+    const line = entry as { product?: { slug?: unknown }; quantity?: unknown; portion?: { id?: unknown } };
     if (typeof line.product?.slug !== "string" || !Number.isInteger(line.quantity) || Number(line.quantity) < 1) return null;
-    const product = menuProducts.find((item) => item.slug === line.product?.slug);
+    const legacyPortionMatch = /^(.*)-(half|full)$/.exec(line.product.slug);
+    const product = menuProducts.find((item) => item.slug === line.product?.slug) ??
+      (legacyPortionMatch
+        ? menuProducts.find((item) => item.slug === legacyPortionMatch[1] && item.portionOptions)
+        : undefined);
     if (!product || product.available === false) return null;
-    restored.push({ product, quantity: Number(line.quantity) });
+    if ("portion" in line && (!line.portion || typeof line.portion.id !== "string")) return null;
+    const portionId = line.portion && typeof line.portion.id === "string"
+      ? line.portion.id
+      : legacyPortionMatch?.[2];
+    const portion = product.portionOptions
+      ? portionId === undefined
+        ? product.portionOptions[0]
+        : product.portionOptions.find((option) => option.id === portionId)
+      : undefined;
+    if (product.portionOptions && !portion) return null;
+    if (!product.portionOptions && portionId) return null;
+    restored.push(createCartLine(product, Number(line.quantity), portion));
   }
   return restored;
 }
@@ -64,30 +91,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [items, isReady]);
 
-  const addItem = useCallback((product: MenuProduct) => {
+  const addItem = useCallback((product: MenuProduct, portionId?: MenuPortionOption["id"]) => {
+    const portion = product.portionOptions?.find((option) => option.id === portionId);
+    if (product.portionOptions && !portion) {
+      setError("Choose a portion before adding this item.");
+      return;
+    }
     setError("");
     setItems((current) => {
-      const existing = current.find((line) => line.product.slug === product.slug);
+      const id = cartLineId(product, portion);
+      const existing = current.find((line) => line.id === id);
       if (existing) {
         return current.map((line) =>
-          line.product.slug === product.slug ? { ...line, quantity: line.quantity + 1 } : line
+          line.id === id ? { ...line, quantity: line.quantity + 1 } : line
         );
       }
-      return [...current, { product, quantity: 1 }];
+      return [...current, createCartLine(product, 1, portion)];
     });
   }, []);
 
-  const setQuantity = useCallback((slug: string, quantity: number) => {
+  const setQuantity = useCallback((lineId: string, quantity: number) => {
     setError("");
     setItems((current) =>
       quantity < 1
-        ? current.filter((line) => line.product.slug !== slug)
-        : current.map((line) => (line.product.slug === slug ? { ...line, quantity } : line))
+        ? current.filter((line) => line.id !== lineId)
+        : current.map((line) => (line.id === lineId ? { ...line, quantity } : line))
     );
   }, []);
 
   const removeItem = useCallback(
-    (slug: string) => setQuantity(slug, 0),
+    (lineId: string) => setQuantity(lineId, 0),
     [setQuantity]
   );
 
@@ -95,7 +128,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     () => ({
       items,
       count: items.reduce((total, line) => total + line.quantity, 0),
-      subtotal: items.reduce((total, line) => total + line.product.priceRupees * line.quantity, 0),
+      subtotal: items.reduce((total, line) => total + cartLinePrice(line) * line.quantity, 0),
       isReady,
       error,
       addItem,

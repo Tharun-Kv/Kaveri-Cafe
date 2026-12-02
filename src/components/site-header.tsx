@@ -13,7 +13,6 @@ const links = [
   { href: "/catering", label: "Catering" },
   { href: "/about", label: "About us" },
   { href: "/gallery", label: "Gallery" },
-  { href: "/custom-cake", label: "Custom cakes" },
   { href: "/contact", label: "Contact" }
 ];
 

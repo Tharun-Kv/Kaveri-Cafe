@@ -3,11 +3,13 @@ import { ArrowUpRight, Users } from "lucide-react";
 import { PageHeading } from "@/components/page-heading";
 import { siteConfig } from "@/lib/site-data";
 import { CateringEnquiryForm } from "./catering-enquiry-form";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Catering & Bulk Orders",
-  description: "Enquire about South Indian vegetarian catering and bulk orders from Kaveri Cafe."
-};
+export const metadata = pageMetadata(
+  "South Indian Catering & Bulk Orders",
+  "Enquire about South Indian catering and bulk orders from Kaveri Cafe. Menu, pricing and availability are confirmed by the cafe.",
+  "/catering"
+);
 
 export default function CateringPage() {
   return (

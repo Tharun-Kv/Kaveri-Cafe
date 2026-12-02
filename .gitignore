@@ -4,3 +4,8 @@ out/
 coverage/
 .env*
 !.env.example
+backend/.env
+backend/.venv/
+backend/chroma/
+backend/**/__pycache__/
+backend/**/*.py[cod]

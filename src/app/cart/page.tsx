@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft, ArrowUpRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { PageHeading } from "@/components/page-heading";
-import { useCart } from "@/components/cart-provider";
+import { cartLinePrice, useCart } from "@/components/cart-provider";
 import { formatRupees, imageUrl, siteConfig, whatsappHref } from "@/lib/site-data";
 
 export default function CartPage() {
@@ -47,9 +47,11 @@ export default function CartPage() {
     }
     if (!fulfilment) return setError("Please choose an available fulfilment option.");
 
-    const lines = items.map(({ product, quantity }) => {
-      const itemPrice = product.priceRupees + deliveryMarkup;
-      return `${quantity} × ${product.name} — ${formatRupees(itemPrice * quantity)}${isDelivery ? ` (${formatRupees(itemPrice)} each, including delivery surcharge)` : ""}`;
+    const lines = items.map((line) => {
+      const { product, quantity, portion } = line;
+      const itemPrice = cartLinePrice(line) + deliveryMarkup;
+      const itemName = portion ? `${product.name} (${portion.label})` : product.name;
+      return `${quantity} × ${itemName} — ${formatRupees(itemPrice * quantity)} (${formatRupees(itemPrice)} each${isDelivery ? ", including delivery surcharge" : ""})`;
     });
     const orderMessage = [
       "Hello Kaveri Cafe! I'd like to enquire about this order:",
@@ -79,14 +81,18 @@ export default function CartPage() {
       {items.length ? (
         <div className="cart-layout">
           <div className="cart-items">
-            {items.map(({ product, quantity }) => (
-              <article className="cart-item" key={product.slug}>
-                <div className="cart-item-image"><Image src={imageUrl(product.image, 260)} alt="" fill sizes="100px" /></div>
-                <div className="cart-item-info"><h2>{product.name}</h2><p>{formatRupees(product.priceRupees)} each</p><div className="quantity-control"><button type="button" aria-label={`Decrease ${product.name} quantity`} onClick={() => setQuantity(product.slug, quantity - 1)}><Minus size={13} /></button><span>{quantity}</span><button type="button" aria-label={`Increase ${product.name} quantity`} onClick={() => setQuantity(product.slug, quantity + 1)}><Plus size={13} /></button></div></div>
-                <strong className="cart-line-price">{formatRupees(product.priceRupees * quantity)}</strong>
-                <button className="remove-item" type="button" aria-label={`Remove ${product.name}`} onClick={() => removeItem(product.slug)}><Trash2 size={16} /></button>
+            {items.map((line) => {
+              const { product, quantity, portion } = line;
+              const unitPrice = cartLinePrice(line);
+              const itemName = portion ? `${product.name} (${portion.label} portion)` : product.name;
+              return (
+              <article className="cart-item" key={line.id}>
+                <div className="cart-item-image"><Image src={imageUrl(product.image, 260)} alt={`Illustrative photograph of ${product.name}`} fill sizes="100px" /></div>
+                <div className="cart-item-info"><h2>{itemName}</h2><p>{formatRupees(unitPrice)} each</p><div className="quantity-control"><button type="button" aria-label={`Decrease ${itemName} quantity`} onClick={() => setQuantity(line.id, quantity - 1)}><Minus size={13} /></button><span>{quantity}</span><button type="button" aria-label={`Increase ${itemName} quantity`} onClick={() => setQuantity(line.id, quantity + 1)}><Plus size={13} /></button></div></div>
+                <strong className="cart-line-price">{formatRupees(unitPrice * quantity)}</strong>
+                <button className="remove-item" type="button" aria-label={`Remove ${itemName}`} onClick={() => removeItem(line.id)}><Trash2 size={16} /></button>
               </article>
-            ))}
+            );})}
             <Link href="/menu" className="back-link"><ArrowLeft size={15} /> Keep browsing</Link>
           </div>
           <form className="order-summary" onSubmit={handleSubmit} noValidate>

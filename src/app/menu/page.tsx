@@ -47,7 +47,7 @@ const menuUi: Record<MenuLanguage, {
   en: {
     eyebrow: "PURE VEGETARIAN FAVOURITES",
     title: "The Kaveri menu",
-    description: "South Indian tiffin and meals, Chinese dishes, tea and coffee. Start with a few of our priced tiffin favourites.",
+    description: "Browse Kaveri Cafe’s official selection of South Indian tiffins, meals, rice specialties, snacks and hot beverages.",
     search: "Find something lovely...",
     everything: "Everything",
     everythingSecondary: "ಎಲ್ಲವೂ",
@@ -55,7 +55,7 @@ const menuUi: Record<MenuLanguage, {
     sortFeatured: "Sort: Featured",
     sortLow: "Price: Low to high",
     sortHigh: "Price: High to low",
-    menuReference: "Menu reference",
+    menuReference: "Illustrative photo",
     available: "Available",
     availability: "Availability to confirm",
     unavailableStatus: "Currently unavailable",
@@ -73,7 +73,7 @@ const menuUi: Record<MenuLanguage, {
   kn: {
     eyebrow: "ಶುದ್ಧ ಸಸ್ಯಾಹಾರಿ ಮೆಚ್ಚಿನ ತಿನಿಸುಗಳು",
     title: "ಕಾವೇರಿ ಮೆನು",
-    description: "ದಕ್ಷಿಣ ಭಾರತದ ತಿಂಡಿ ಮತ್ತು ಊಟ, ಚೈನೀಸ್ ತಿನಿಸುಗಳು, ಚಹಾ ಮತ್ತು ಕಾಫಿ. ಮೆನುವನ್ನು ನೋಡಿ.",
+    description: "ದಕ್ಷಿಣ ಭಾರತದ ತಿಂಡಿ, ಊಟ, ಅನ್ನದ ವಿಶೇಷಗಳು, ತಿಂಡಿಗಳು ಮತ್ತು ಬಿಸಿ ಪಾನೀಯಗಳ ಕಾವೇರಿ ಕೆಫೆಯ ಮೆನುವನ್ನು ನೋಡಿ.",
     search: "ಮೆನುವಿನಲ್ಲಿ ಹುಡುಕಿ...",
     everything: "ಎಲ್ಲವೂ",
     everythingSecondary: "Everything",
@@ -81,7 +81,7 @@ const menuUi: Record<MenuLanguage, {
     sortFeatured: "ವಿಂಗಡಣೆ: ಮೆಚ್ಚಿನವು",
     sortLow: "ಬೆಲೆ: ಕಡಿಮೆಯಿಂದ ಹೆಚ್ಚಿಗೆ",
     sortHigh: "ಬೆಲೆ: ಹೆಚ್ಚಿನಿಂದ ಕಡಿಮೆಗೆ",
-    menuReference: "ಮೆನು ಚಿತ್ರ",
+    menuReference: "ಸೂಚಕ ಛಾಯಾಚಿತ್ರ",
     available: "ಲಭ್ಯವಿದೆ",
     availability: "ಲಭ್ಯತೆ ಖಚಿತಪಡಿಸಬೇಕು",
     unavailableStatus: "ಪ್ರಸ್ತುತ ಲಭ್ಯವಿಲ್ಲ",
@@ -99,7 +99,7 @@ const menuUi: Record<MenuLanguage, {
   hi: {
     eyebrow: "शुद्ध शाकाहारी पसंदीदा व्यंजन",
     title: "कावेरी मेन्यू",
-    description: "दक्षिण भारतीय नाश्ता और भोजन, चाइनीज़ व्यंजन, चाय और कॉफ़ी। मेन्यू देखें।",
+    description: "दक्षिण भारतीय नाश्ता, भोजन, चावल के विशेष व्यंजन, स्नैक्स और गर्म पेय देखें।",
     search: "मेन्यू में खोजें...",
     everything: "सब कुछ",
     everythingSecondary: "Everything",
@@ -107,7 +107,7 @@ const menuUi: Record<MenuLanguage, {
     sortFeatured: "क्रम: पसंदीदा",
     sortLow: "कीमत: कम से ज़्यादा",
     sortHigh: "कीमत: ज़्यादा से कम",
-    menuReference: "मेन्यू संदर्भ चित्र",
+    menuReference: "उदाहरणात्मक चित्र",
     available: "उपलब्ध",
     availability: "उपलब्धता की पुष्टि करें",
     unavailableStatus: "अभी उपलब्ध नहीं",
@@ -125,7 +125,7 @@ const menuUi: Record<MenuLanguage, {
   te: {
     eyebrow: "శుద్ధ శాకాహార ఇష్టమైన వంటకాలు",
     title: "కావేరి మెను",
-    description: "దక్షిణ భారత అల్పాహారం, భోజనం, చైనీస్ వంటకాలు, టీ మరియు కాఫీ. మెను చూడండి.",
+    description: "దక్షిణ భారత అల్పాహారం, భోజనం, అన్నం ప్రత్యేకాలు, చిరుతిళ్లు మరియు వేడి పానీయాలను చూడండి.",
     search: "మెనూలో వెతకండి...",
     everything: "అన్నీ",
     everythingSecondary: "Everything",
@@ -133,7 +133,7 @@ const menuUi: Record<MenuLanguage, {
     sortFeatured: "క్రమం: ఇష్టమైనవి",
     sortLow: "ధర: తక్కువ నుండి ఎక్కువ",
     sortHigh: "ధర: ఎక్కువ నుండి తక్కువ",
-    menuReference: "మెనూ సూచన చిత్రం",
+    menuReference: "ఉదాహరణ చిత్రం",
     available: "అందుబాటులో ఉంది",
     availability: "లభ్యతను నిర్ధారించాలి",
     unavailableStatus: "ప్రస్తుతం అందుబాటులో లేదు",
@@ -155,6 +155,7 @@ export default function MenuPage() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("featured");
   const [language, setLanguage] = useState<MenuLanguage>("en");
+  const [portionSelections, setPortionSelections] = useState<Record<string, "half" | "full">>({});
   const { addItem } = useCart();
   const ui = menuUi[language];
 
@@ -207,19 +208,28 @@ export default function MenuPage() {
             const copy = localizedMenuProduct(product, language);
             const categoryItem = menuCategories.find((item) => item.slug === product.category);
             const localizedCategory = categoryItem ? localizedMenuCategory(categoryItem, language) : null;
+            const selectedPortionId = portionSelections[product.slug] ?? product.portionOptions?.[0]?.id;
+            const selectedPortion = product.portionOptions?.find((option) => option.id === selectedPortionId);
+            const shownPrice = selectedPortion?.priceRupees ?? product.priceRupees;
             return (
-              <article className={`product-card ${product.available === false ? "unavailable" : ""}`} key={product.slug}>
+              <article className={`product-card ${product.available === false ? "unavailable" : ""} ${["kaveri-special-dosa", "kaveri-full-meals"].includes(product.slug) ? "featured-product" : ""}`} key={product.slug}>
                 <Link href={`/menu/${product.slug}?lang=${language}`} className="product-photo">
-                  <Image src={imageUrl(product.image, 700)} alt={`Menu reference image for ${product.name}`} fill sizes="(max-width: 700px) 90vw, 33vw" />
+                <Image src={imageUrl(product.image, 700)} alt={`Illustrative photograph of ${product.name}`} fill sizes="(max-width: 700px) 90vw, 33vw" />
                   <span className="product-photo-note">{ui.menuReference}</span>
                   <span className="product-status">{product.available === true ? ui.available : product.available === false ? ui.unavailableStatus : ui.availability}</span>
                 </Link>
                 <div className="product-info">
-                  <div className="product-title-row"><h2><Link className={`menu-localized-copy lang-${language}`} href={`/menu/${product.slug}?lang=${language}`}>{copy.name}</Link><span className={`product-name-secondary ${language === "en" ? "kannada-copy" : "menu-secondary"}`}>{copy.secondaryName}</span></h2><span>{formatRupees(product.priceRupees)}</span></div>
+                  <div className="product-title-row"><h2><Link className={`menu-localized-copy lang-${language}`} href={`/menu/${product.slug}?lang=${language}`}>{copy.name}</Link><span className={`product-name-secondary ${language === "en" ? "kannada-copy" : "menu-secondary"}`}>{copy.secondaryName}</span></h2><span>{formatRupees(shownPrice)}</span></div>
                   <p className={`product-description-en menu-localized-copy lang-${language}`}>{copy.description}</p>
                   <p className={`product-description-secondary ${language === "en" ? "kannada-copy" : "menu-secondary"}`}>{copy.secondaryDescription}</p>
+                  {product.portionOptions && <label className="portion-select">Portion<select aria-label={`Choose a portion for ${product.name}`} value={selectedPortionId} onChange={(event) => {
+                    const selected = event.target.value;
+                    if (selected === "half" || selected === "full") {
+                      setPortionSelections((current) => ({ ...current, [product.slug]: selected }));
+                    }
+                  }}>{product.portionOptions.map((option) => <option value={option.id} key={option.id}>{option.label} — {formatRupees(option.priceRupees)}</option>)}</select></label>}
                   <div className="product-meta"><span className={`menu-localized-copy lang-${language}`}>{localizedCategory?.name}</span><span>{product.vegetarian === null ? ui.dietary : ui.vegetarian}</span></div>
-                  <button className="button button-dark product-add" disabled={product.available === false} onClick={() => addItem(product)} type="button">{product.available === false ? ui.unavailable : ui.addToBag} <ArrowUpRight size={14} /></button>
+                  <button className="button button-dark product-add" disabled={product.available === false} onClick={() => addItem(product, selectedPortionId)} type="button">{product.available === false ? ui.unavailable : ui.addToBag} <ArrowUpRight size={14} /></button>
                 </div>
               </article>
             );

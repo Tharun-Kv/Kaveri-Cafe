@@ -2,50 +2,79 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
   DM_Sans,
-  Lora,
+  Fraunces,
   Noto_Sans_Devanagari,
   Noto_Sans_Kannada,
   Noto_Sans_Telugu
 } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { ChatAssistant } from "@/components/chat-assistant";
 import { Providers } from "@/app/providers";
-import { siteConfig } from "@/lib/site-data";
+import { createRestaurantSchema, JsonLd, pageMetadata, publicSiteUrl } from "@/lib/seo";
 import "./globals.css";
 
-const display = Lora({ subsets: ["latin"], variable: "--font-display", weight: ["400", "500", "600", "700"] });
-const body = DM_Sans({ subsets: ["latin"], variable: "--font-body" });
-const kannada = Noto_Sans_Kannada({ subsets: ["kannada"], variable: "--font-kannada", weight: ["400", "500", "600", "700"] });
-const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari", weight: ["400", "500", "600", "700"] });
-const telugu = Noto_Sans_Telugu({ subsets: ["telugu"], variable: "--font-telugu", weight: ["400", "500", "600", "700"] });
+const display = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+  weight: ["400", "500", "600", "700"],
+  display: "swap"
+});
+const body = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-body",
+  weight: ["400", "500", "600", "700"],
+  display: "swap"
+});
+const kannada = Noto_Sans_Kannada({
+  subsets: ["kannada"],
+  variable: "--font-kannada",
+  weight: ["400", "500", "600", "700"],
+  display: "swap"
+});
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  variable: "--font-devanagari",
+  weight: ["400", "500", "600", "700"],
+  display: "swap"
+});
+const telugu = Noto_Sans_Telugu({
+  subsets: ["telugu"],
+  variable: "--font-telugu",
+  weight: ["400", "500", "600", "700"],
+  display: "swap"
+});
 
 export const metadata: Metadata = {
-  title: { default: "Kaveri Cafe | A Little Taste of Happiness", template: "%s | Kaveri Cafe" },
-  description: "Explore pure vegetarian South Indian tiffin and meals, Chinese dishes, tea and coffee at Kaveri Cafe.",
-  openGraph: {
-    title: "Kaveri Cafe | A Little Taste of Happiness",
-    description: "Explore pure vegetarian South Indian tiffin and meals, Chinese dishes, tea and coffee at Kaveri Cafe.",
-    type: "website",
-    images: [{ url: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=82", width: 1200, height: 800, alt: "A cup of coffee and a café treat" }]
+  ...(publicSiteUrl ? { metadataBase: new URL(publicSiteUrl) } : {}),
+  ...pageMetadata(
+    "South Indian Breakfast, Dosa & Filter Coffee",
+    "Explore Kaveri Cafe’s official menu of South Indian tiffins, idli, dosa, Karnataka meals, rice specialties, savoury snacks and filter coffee, with listed prices.",
+    "/",
+    "/images/kaveri-menu/meals.webp"
+  ),
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
+  title: { default: "Kaveri Cafe | South Indian Breakfast, Dosa & Filter Coffee", template: "%s | Kaveri Cafe" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" }
   }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const businessJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CafeOrCoffeeShop",
-    name: siteConfig.name
-  };
-
   return (
     <html lang="en">
       <body className={`${display.variable} ${body.variable} ${kannada.variable} ${devanagari.variable} ${telugu.variable}`}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd) }} />
+        <JsonLd data={createRestaurantSchema()} />
         <Providers>
           <SiteHeader />
           <main>{children}</main>
           <SiteFooter />
         </Providers>
+        <ChatAssistant />
       </body>
     </html>
   );
