@@ -23,7 +23,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="site-header">
+    <header className={`site-header${pathname === "/" ? " site-header-home" : ""}`}>
       <div className="announcement">
         <span>A warm little corner for everyday moments</span>
         <span className="announcement-dot">✳</span>
